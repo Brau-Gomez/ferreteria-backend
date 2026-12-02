@@ -7,6 +7,13 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.PositiveOrZero;
+import jakarta.validation.constraints.Size;
+
 import java.math.BigDecimal;
 import java.util.Map;
 
@@ -15,7 +22,7 @@ import java.util.Map;
 public class PaymentSimulatorController {
 
     @PostMapping("/simular")
-    public ResponseEntity<Map<String, Object>> simular(@RequestBody PaymentRequest request) {
+    public ResponseEntity<Map<String, Object>> simular(@Valid @RequestBody PaymentRequest request) {
         String numero = request.getNumeroTarjeta() == null
                 ? ""
                 : request.getNumeroTarjeta().replaceAll("\\D", "");
@@ -34,8 +41,15 @@ public class PaymentSimulatorController {
 
     @Data
     public static class PaymentRequest {
+        @NotBlank(message = "El número de tarjeta es obligatorio")
+        @Pattern(regexp = "^[0-9 ]{12,23}$", message = "El número de tarjeta debe tener entre 12 y 19 dígitos")
         private String numeroTarjeta;
+
+        @NotNull(message = "El monto es obligatorio")
+        @PositiveOrZero(message = "El monto no puede ser negativo")
         private BigDecimal monto;
+
+        @Size(max = 3, message = "La moneda debe ser un código de 3 letras, como CLP")
         private String moneda;
     }
 }

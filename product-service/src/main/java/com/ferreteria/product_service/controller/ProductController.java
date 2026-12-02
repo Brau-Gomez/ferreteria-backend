@@ -23,7 +23,9 @@ import java.util.List;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/products")
+// Versión 1 de la API: /v1 es la ruta versionada; la ruta sin versión se mantiene
+// como alias para no romper a los clientes que ya la usan. La v2 (HATEOAS) vive en otro controller.
+@RequestMapping({"/products/v1", "/products"})
 @RequiredArgsConstructor
 @Tag(name = "Productos", description = "Gestión de productos, stock e imágenes")
 public class ProductController {
@@ -32,7 +34,7 @@ public class ProductController {
 
     @PostMapping
     @Operation(summary = "Crear nuevo producto")
-    @PreAuthorize("hasAnyRole('ADMIN', 'VENDEDOR')")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ProductResponseDTO> crear(@Valid @RequestBody ProductRequestDTO request) {
         ProductResponseDTO response = productService.crear(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
@@ -89,7 +91,7 @@ public class ProductController {
 
     @PutMapping("/{id}")
     @Operation(summary = "Actualizar producto")
-    @PreAuthorize("hasAnyRole('ADMIN', 'VENDEDOR')")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ProductResponseDTO> actualizar(
             @Parameter(description = "ID del producto") @PathVariable UUID id,
             @Valid @RequestBody ProductRequestDTO request) {
@@ -98,7 +100,7 @@ public class ProductController {
 
     @PatchMapping("/{id}/stock")
     @Operation(summary = "Actualizar stock (suma o resta cantidad)")
-    @PreAuthorize("hasAnyRole('ADMIN', 'VENDEDOR')")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ProductResponseDTO> actualizarStock(
             @Parameter(description = "ID del producto") @PathVariable UUID id,
             @Parameter(description = "Cantidad a sumar (positivo) o restar (negativo)") @RequestParam int cantidad) {
@@ -107,7 +109,7 @@ public class ProductController {
 
     @PatchMapping("/{id}/estado")
     @Operation(summary = "Actualizar estado activo/inactivo")
-    @PreAuthorize("hasAnyRole('ADMIN', 'VENDEDOR')")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ProductResponseDTO> actualizarEstado(
             @Parameter(description = "ID del producto") @PathVariable UUID id,
             @Parameter(description = "Nuevo estado") @RequestParam boolean active) {
@@ -142,7 +144,7 @@ public class ProductController {
     // Imágenes
     @PostMapping("/{id}/images")
     @Operation(summary = "Agregar imagen a un producto")
-    @PreAuthorize("hasAnyRole('ADMIN', 'VENDEDOR')")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ProductImageResponseDTO> agregarImagen(
             @Parameter(description = "ID del producto") @PathVariable UUID id,
             @Valid @RequestBody ProductImageRequestDTO request) {
@@ -152,7 +154,7 @@ public class ProductController {
 
     @DeleteMapping("/images/{imageId}")
     @Operation(summary = "Eliminar imagen de un producto")
-    @PreAuthorize("hasAnyRole('ADMIN', 'VENDEDOR')")
+    @PreAuthorize("hasRole('ADMIN')")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void eliminarImagen(@Parameter(description = "ID de la imagen") @PathVariable UUID imageId) {
         productService.eliminarImagen(imageId);

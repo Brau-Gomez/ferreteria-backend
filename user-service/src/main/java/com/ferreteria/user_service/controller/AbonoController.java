@@ -37,7 +37,7 @@ public class AbonoController {
             @Valid @RequestBody AbonoRequestDTO request,
             @AuthenticationPrincipal Jwt jwt) {
         UUID autenticado = UUID.fromString(jwt.getSubject());
-        boolean puedeAdministrar = tieneRol(jwt, "ADMIN") || tieneRol(jwt, "VENDEDOR");
+        boolean puedeAdministrar = tieneRol(jwt, "ADMIN"); // el vendedor solo consulta
         AbonoResponseDTO response = abonoService.crear(
                 cuentaCorrienteId, request, autenticado, puedeAdministrar);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);

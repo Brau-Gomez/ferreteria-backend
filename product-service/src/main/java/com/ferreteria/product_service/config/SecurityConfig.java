@@ -35,7 +35,7 @@ public class SecurityConfig {
     public static final String INTERNAL_SERVICE_HEADER = "X-Internal-Service";
 
     // Cadena stateless: la identidad viaja en el JWT que emite auth-service (JWKS en application.yml).
-    // Lecturas de productos y categorías públicas; escrituras requieren ADMIN o VENDEDOR.
+    // Lecturas de productos y categorías públicas; escrituras solo ADMIN (el VENDEDOR solo consulta).
     @Bean
     public SecurityFilterChain securityFilterChain(
             HttpSecurity http,
