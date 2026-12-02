@@ -18,7 +18,9 @@ import java.util.List;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/categories")
+// Versión 1 de la API: /v1 es la ruta versionada; la ruta sin versión se mantiene
+// como alias para no romper a los clientes que ya la usan. La v2 (HATEOAS) vive en otro controller.
+@RequestMapping({"/categories/v1", "/categories"})
 @RequiredArgsConstructor
 @Tag(name = "Categorías", description = "Gestión de categorías de productos")
 public class CategoryController {
@@ -27,7 +29,7 @@ public class CategoryController {
 
     @PostMapping
     @Operation(summary = "Crear nueva categoría")
-    @PreAuthorize("hasAnyRole('ADMIN', 'VENDEDOR')")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<CategoryResponseDTO> crear(@Valid @RequestBody CategoryRequestDTO request) {
         CategoryResponseDTO response = categoryService.crear(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
@@ -60,7 +62,7 @@ public class CategoryController {
 
     @PutMapping("/{id}")
     @Operation(summary = "Actualizar categoría")
-    @PreAuthorize("hasAnyRole('ADMIN', 'VENDEDOR')")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<CategoryResponseDTO> actualizar(
             @Parameter(description = "ID de la categoría") @PathVariable UUID id,
             @Valid @RequestBody CategoryRequestDTO request) {

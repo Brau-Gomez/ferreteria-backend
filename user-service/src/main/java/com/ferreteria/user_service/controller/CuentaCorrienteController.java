@@ -116,7 +116,7 @@ public class CuentaCorrienteController {
 
     @PostMapping("/{id}/cargo")
     @Operation(summary = "Aplicar cargo a la cuenta corriente")
-    @PreAuthorize("hasRole('ADMIN') or hasRole('VENDEDOR')")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<CuentaCorrienteResponseDTO> aplicarCargo(
             @Parameter(description = "ID de la cuenta corriente") @PathVariable UUID id,
             @Parameter(description = "Monto del cargo") @RequestParam BigDecimal monto,

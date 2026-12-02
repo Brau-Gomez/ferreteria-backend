@@ -22,7 +22,9 @@ import org.springframework.web.bind.annotation.*;
 import java.util.UUID;
 
 @RestController
-@RequestMapping({"/usuarios", "/users"})
+// Versión 1 de la API: /v1 es la ruta versionada; la ruta sin versión se mantiene
+// como alias para no romper a los clientes que ya la usan. La v2 (HATEOAS) vive en otro controller.
+@RequestMapping({"/users/v1", "/usuarios/v1", "/usuarios", "/users"})
 @RequiredArgsConstructor
 @Tag(name = "Usuarios", description = "Gestión de usuarios del sistema")
 public class UsuarioController {

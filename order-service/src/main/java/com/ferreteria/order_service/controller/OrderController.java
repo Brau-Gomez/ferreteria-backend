@@ -26,7 +26,9 @@ import java.nio.charset.StandardCharsets;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/orders")
+// Versión 1 de la API: /v1 es la ruta versionada; la ruta sin versión se mantiene
+// como alias para no romper a los clientes que ya la usan. La v2 (HATEOAS) vive en otro controller.
+@RequestMapping({"/orders/v1", "/orders"})
 @RequiredArgsConstructor
 @Tag(name = "Órdenes", description = "Gestión de órdenes, despachos y pagos")
 public class OrderController {
@@ -86,7 +88,7 @@ public class OrderController {
 
     @PatchMapping("/{id}/status")
     @Operation(summary = "Actualizar estado de la orden")
-    @PreAuthorize("hasAnyRole('ADMIN', 'VENDEDOR')")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<OrderResponseDTO> actualizarEstado(
             @Parameter(description = "ID de la orden") @PathVariable UUID id,
             @Parameter(description = "Nuevo estado") @RequestParam Order.OrderStatus status) {
@@ -95,7 +97,7 @@ public class OrderController {
 
     @PostMapping("/{id}/payments")
     @Operation(summary = "Registrar pago de una orden")
-    @PreAuthorize("hasAnyRole('ADMIN', 'VENDEDOR')")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<OrderResponseDTO> registrarPago(
             @Parameter(description = "ID de la orden") @PathVariable UUID id,
             @Parameter(description = "Método de pago") @RequestParam Payment.PaymentMethod method,
