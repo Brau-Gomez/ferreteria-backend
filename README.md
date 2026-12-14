@@ -1,6 +1,6 @@
 # Ferretería Los Maestros — Backend
 
-Backend basado en microservicios con Spring Boot para la plataforma de comercio y gestión de Ferretería Los Maestros. Proyecto académico (DuocUC, DSY1104 Desarrollo Fullstack II, EP3).
+Backend basado en microservicios con Spring Boot para la plataforma de comercio y gestión de Ferretería Los Maestros. Proyecto académico (DuocUC, DSY1104 Desarrollo Fullstack II, EFT — Evaluación Final Transversal, Grupo 6).
 
 ## Arquitectura
 
@@ -167,11 +167,12 @@ El repositorio incluye un flujo de GitHub Actions (`.github/workflows/ci.yml`) q
 
 ## Usuarios de demostración
 
-| Rol      | Correo                      | Contraseña |
-| -------- | --------------------------- | ---------- |
-| ADMIN    | `admin@duoc.cl`             | `demo123`  |
-| VENDEDOR | `vendedor@profesor.duoc.cl` | `demo123`  |
-| CLIENTE  | `cliente@gmail.com`         | `demo123`  |
+| Rol         | Correo                      | Contraseña |
+| ----------- | --------------------------- | ---------- |
+| ADMIN       | `admin@duoc.cl`             | `demo123`  |
+| VENDEDOR    | `vendedor@profesor.duoc.cl` | `demo123`  |
+| CLIENTE     | `cliente@gmail.com`         | `demo123`  |
+| CONTRATISTA | `contratista@gmail.com`     | `demo123`  |
 
 Estos valores aplican cuando `ADMIN_PASSWORD` y `DEMO_PASSWORD` están vacías en `.env`. Si las defines, los usuarios semilla usan esas contraseñas.
 
@@ -198,7 +199,9 @@ Las rutas principales son:
 | Cobertura de despacho | `/api/coverage/**`                         |
 | Carrito               | `/api/cart/**`                             |
 
-Las rutas `v2` (`/api/products/v2`, `/api/users/v2`, `/api/auth/v2`, regiones, comunas y cobertura) devuelven respuestas HATEOAS de solo lectura.
+Los controladores principales soportan tanto la ruta base como el alias versionado `/v1`: `/api/products/v1`, `/api/categories/v1`, `/api/orders/v1`, `/api/users/v1`, `/api/usuarios/v1`, `/api/regions/v1`, `/api/communes/v1`, `/api/coverage/v1` y `/api/cart/v1`.
+
+Las rutas `v2` (`/api/auth/v2`, `/api/products/v2`, `/api/orders/v2`, `/api/users/v2`, `/api/usuarios/v2`, `/api/regions/v2`, `/api/communes/v2`, `/api/coverage/v2` y `/api/cart/v2`) devuelven respuestas HATEOAS de solo lectura.
 
 Rutas públicas (sin token): login, registro, refresh, y las consultas `GET` de productos, categorías, imágenes, regiones, comunas y cobertura. El resto exige un access token:
 
@@ -274,3 +277,21 @@ docker compose logs -f auth-service
 - Tratar los UUID como cadenas.
 - No enviar precios, nombres de producto, IVA ni costo de envío calculado por el cliente.
 - La identidad del usuario se toma del JWT; no se confía en un `userId` enviado por el cliente en operaciones sensibles.
+
+## Despliegue en AWS
+
+En producción el backend se despliega sobre una instancia **AWS EC2** ejecutando **Docker Compose** (con `restart: unless-stopped` en los 14 servicios para recuperación automática tras reinicios de la instancia o del daemon de Docker).
+
+- **Reverse proxy (nginx):** sirve el build estático del frontend y reenvía las peticiones `/api` hacia el API Gateway local (`http://localhost:8180`).
+- **Variables de entorno:** crear un archivo `.env` propio en el servidor con credenciales de producción (`JWT_SECRET`, `DB_PASS`, `RABBITMQ_PASS`, `INTERNAL_API_SECRET`) y `CORS_ALLOWED_ORIGIN` apuntando al dominio o IP pública del frontend.
+- **Actualización del despliegue:**
+
+```bash
+git pull
+docker compose up --build -d
+docker compose ps
+```
+
+---
+
+**Integrantes (Grupo 6): Alejandro Maturana · Braulio Gómez**
