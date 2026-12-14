@@ -2,6 +2,7 @@ services:
   postgres-auth:
     image: postgres:16-alpine
     container_name: ferreteria-postgres-auth
+    restart: unless-stopped
     environment:
       POSTGRES_DB: ferreteria_auth
       POSTGRES_USER: ${DB_USER:?DB_USER requerido}
@@ -20,6 +21,7 @@ services:
   postgres-product:
     image: postgres:16-alpine
     container_name: ferreteria-postgres-product
+    restart: unless-stopped
     environment:
       POSTGRES_DB: ferreteria_product
       POSTGRES_USER: ${DB_USER:?DB_USER requerido}
@@ -38,6 +40,7 @@ services:
   postgres-order:
     image: postgres:16-alpine
     container_name: ferreteria-postgres-order
+    restart: unless-stopped
     environment:
       POSTGRES_DB: ferreteria_order
       POSTGRES_USER: ${DB_USER:?DB_USER requerido}
@@ -56,6 +59,7 @@ services:
   postgres-user:
     image: postgres:16-alpine
     container_name: ferreteria-postgres-user
+    restart: unless-stopped
     environment:
       POSTGRES_DB: ferreteria_user
       POSTGRES_USER: ${DB_USER:?DB_USER requerido}
@@ -74,6 +78,7 @@ services:
   postgres-catalog:
     image: postgres:16-alpine
     container_name: ferreteria-postgres-catalog
+    restart: unless-stopped
     environment:
       POSTGRES_DB: ferreteria_catalog
       POSTGRES_USER: ${DB_USER:?DB_USER requerido}
@@ -92,6 +97,7 @@ services:
   postgres-cart:
     image: postgres:16-alpine
     container_name: ferreteria-postgres-cart
+    restart: unless-stopped
     environment:
       POSTGRES_DB: ferreteria_cart
       POSTGRES_USER: ${DB_USER:?DB_USER requerido}
@@ -110,6 +116,7 @@ services:
   rabbitmq:
     image: rabbitmq:3-management-alpine
     container_name: ferreteria-rabbitmq
+    restart: unless-stopped
     environment:
       RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:?RABBITMQ_USER requerido}
       RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASS:?RABBITMQ_PASS requerido}
@@ -129,6 +136,7 @@ services:
       context: .
       dockerfile: auth-service/Dockerfile
     container_name: ferreteria-auth
+    restart: unless-stopped
     environment:
       SPRING_PROFILES_ACTIVE: dev
       APP_SEED_ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
@@ -156,6 +164,7 @@ services:
       context: .
       dockerfile: product-service/Dockerfile
     container_name: ferreteria-product
+    restart: unless-stopped
     environment:
       JWT_SECRET: ${JWT_SECRET:?JWT_SECRET requerido}
       DB_PRODUCT_URL: jdbc:postgresql://postgres-product:5432/ferreteria_product
@@ -184,6 +193,7 @@ services:
       context: .
       dockerfile: order-service/Dockerfile
     container_name: ferreteria-order
+    restart: unless-stopped
     environment:
       JWT_SECRET: ${JWT_SECRET:?JWT_SECRET requerido}
       DB_ORDER_URL: jdbc:postgresql://postgres-order:5432/ferreteria_order
@@ -213,6 +223,7 @@ services:
       context: .
       dockerfile: user-service/Dockerfile
     container_name: ferreteria-user
+    restart: unless-stopped
     environment:
       JWT_SECRET: ${JWT_SECRET:?JWT_SECRET requerido}
       APP_SEED_DEMO_PASSWORD: ${DEMO_PASSWORD:-}
@@ -241,6 +252,7 @@ services:
       context: .
       dockerfile: catalog-service/Dockerfile
     container_name: ferreteria-catalog
+    restart: unless-stopped
     environment:
       JWT_SECRET: ${JWT_SECRET:?JWT_SECRET requerido}
       DB_CATALOG_URL: jdbc:postgresql://postgres-catalog:5432/ferreteria_catalog
@@ -267,11 +279,16 @@ services:
       context: .
       dockerfile: cart-service/Dockerfile
     container_name: ferreteria-cart
+    restart: unless-stopped
     environment:
       JWT_SECRET: ${JWT_SECRET:?JWT_SECRET requerido}
       DB_CART_URL: jdbc:postgresql://postgres-cart:5432/ferreteria_cart
       DB_USER: ${DB_USER:?DB_USER requerido}
       DB_PASS: ${DB_PASS:?DB_PASS requerido}
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USER: ${RABBITMQ_USER:?RABBITMQ_USER requerido}
+      RABBITMQ_PASS: ${RABBITMQ_PASS:?RABBITMQ_PASS requerido}
       PRODUCT_SERVICE_URL: http://product-service:8082
       JWT_ISSUER_URI: http://auth-service:8081
       JWT_JWK_SET_URI: http://auth-service:8081/.well-known/jwks.json
@@ -279,6 +296,8 @@ services:
       - "8186:8086"
     depends_on:
       postgres-cart:
+        condition: service_healthy
+      rabbitmq:
         condition: service_healthy
       product-service:
         condition: service_started
@@ -290,6 +309,7 @@ services:
       context: .
       dockerfile: api-gateway/Dockerfile
     container_name: ferreteria-gateway
+    restart: unless-stopped
     environment:
       JWT_SECRET: ${JWT_SECRET:?JWT_SECRET requerido}
       JWT_ISSUER: ferreteria-auth
